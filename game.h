@@ -53,4 +53,13 @@ typedef struct {
 } RoundLog;
 void initializeTypes(Type *types, Type *noneType);
 void initializeMoves(Move **moves, int *moveCount, Type *types);
+void initializePokemons(Pokemon **pokemons, int *pokemonCount,
+                        Type *types, Type *noneType,
+                        Move *moves, int moveCount);
+void initialize(Type *types, Type *noneType,
+                Move **moves, int *moveCount,
+                Pokemon **pokemons, int *pokemonCount,
+                Player *player1, Player *player2);
+int calculateDistance(Position p1, Position p2);
+
 #endif
