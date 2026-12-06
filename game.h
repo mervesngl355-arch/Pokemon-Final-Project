@@ -51,4 +51,5 @@ typedef struct {
     int roundNumber;
     char summary[200];
 } RoundLog;
+void initializeTypes(Type Types[18]);
 #endif
