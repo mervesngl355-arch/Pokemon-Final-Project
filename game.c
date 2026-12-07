@@ -312,7 +312,129 @@ int calculateDistance(Position p1, Position p2) {
     int distance = abs(p1.x - p2.x) + abs(p1.y - p2.y);
     return distance;
 }
+void printBoard(Player *player1, Player *player2) {
 
+    printf("    0 1 2 3 4 5 6 7 8 9\n");
+
+    for (int y = 0; y < 10; y++) {
+
+        printf("%2d  ", y);
+
+        for (int x = 0; x < 10; x++) {
+
+            if (x == player1->position.x &&
+                y == player1->position.y) {
+
+                printf("1 ");
+
+            } else if (x == player2->position.x &&
+                       y == player2->position.y) {
+
+                printf("2 ");
+
+            } else {
+
+                printf(". ");
+            }
+        }
+
+        printf("\n");
+    }
+
+    Pokemon *pokemon1 = &player1->Pokemons[player1->currentIndex - 1];
+    Pokemon *pokemon2 = &player2->Pokemons[player2->currentIndex - 1];
+
+    printf("\n1: %s HP %d/%d (%d,%d)\n",
+           pokemon1->name, pokemon1->currentHP, pokemon1->maxHP,
+           player1->position.x, player1->position.y);
+
+    printf("2: %s HP %d/%d (%d,%d)\n",
+           pokemon2->name, pokemon2->currentHP, pokemon2->maxHP,
+           player2->position.x, player2->position.y);
+
+    printf("Distance: %d\n",
+           calculateDistance(player1->position, player2->position));
+}
+void applyDamage(Player *p1, Player *p2,
+                 int p1Action, int p1MoveIndex,
+                 int p2Action, int p2MoveIndex) {
+
+    int p1CanAttack = (p1Action == 1);
+    int p2CanAttack = (p2Action == 1);
+
+    Pokemon *a = &p1->Pokemons[p1->currentIndex - 1];
+    Pokemon *b = &p2->Pokemons[p2->currentIndex - 1];
+
+    int p1First = (a->speed >= b->speed);
+
+    if (p1First) {
+
+        if (p1CanAttack && !isTeamDefeated(*p2)) {
+            doAttack(p1, p2, p1MoveIndex);
+        }
+
+        if (p2CanAttack && b->currentHP > 0 &&
+            !isTeamDefeated(*p1)) {
+            doAttack(p2, p1, p2MoveIndex);
+        }
+
+    } else {
+
+        if (p2CanAttack && !isTeamDefeated(*p1)) {
+            doAttack(p2, p1, p2MoveIndex);
+        }
+
+        if (p1CanAttack && a->currentHP > 0 &&
+            !isTeamDefeated(*p2)) {
+            doAttack(p1, p2, p1MoveIndex);
+        }
+    }
+}
+float calculateDamage(Pokemon attacker, Move move, Pokemon defender) {
+
+    float atkValue, defValue;
+
+    if (move.category == PHYSICAL) {
+        atkValue = (float)attacker.attack;
+        defValue = (float)defender.defense;
+    } else {
+        atkValue = (float)attacker.spAtk;
+        defValue = (float)defender.spDef;
+    }
+
+    if (defValue <= 0) {
+        return 0.0f;
+    }
+
+    float type1 = 1.0f;
+    float type2 = 1.0f;
+
+    for (int i = 0; i < 19; i++) {
+
+        if (strcmp(move.type.effects[i].defName,
+                   defender.types[0].name) == 0) {
+            type1 = move.type.effects[i].multiplier;
+        }
+
+        if (strcmp(move.type.effects[i].defName,
+                   defender.types[1].name) == 0) {
+            type2 = move.type.effects[i].multiplier;
+        }
+    }
+
+    float stab = 1.0f;
+
+    if (strcmp(move.type.name, attacker.types[0].name) == 0 ||
+        strcmp(move.type.name, attacker.types[1].name) == 0) {
+        stab = 1.5f;
+    }
+
+    float damage = (float)move.power *
+                   (atkValue / defValue) *
+                   type1 * type2 * stab;
+
+    return damage;
+}
 
 
 

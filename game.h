@@ -61,5 +61,12 @@ void initialize(Type *types, Type *noneType,
                 Pokemon **pokemons, int *pokemonCount,
                 Player *player1, Player *player2);
 int calculateDistance(Position p1, Position p2);
+void printBoard(Player *player1, Player *player2);
+void applyDamage(Player *p1, Player *p2,
+                 int p1Action, int p1MoveIndex,
+                 int p2Action, int p2MoveIndex);
+int isTeamDefeated(Player p);
+void doAttack(Player *attackerP, Player *defenderP, int moveIndex);
+float calculateDamage(Pokemon attacker, Move move, Pokemon defender);
 
 #endif
