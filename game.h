@@ -68,5 +68,8 @@ void applyDamage(Player *p1, Player *p2,
 int isTeamDefeated(Player p);
 void doAttack(Player *attackerP, Player *defenderP, int moveIndex);
 float calculateDamage(Pokemon attacker, Move move, Pokemon defender);
+int nextAliveIndex(Player *player);
+int chooseMove(Player *p);
+
 
 #endif

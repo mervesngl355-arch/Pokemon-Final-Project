@@ -435,6 +435,142 @@ float calculateDamage(Pokemon attacker, Move move, Pokemon defender) {
 
     return damage;
 }
+void doAttack(Player *attackerP, Player *defenderP, int moveIndex) {
+
+    Pokemon *attacker = &attackerP->Pokemons[attackerP->currentIndex - 1];
+    Pokemon *defender = &defenderP->Pokemons[defenderP->currentIndex - 1];
+
+    Move selectedMove = attacker->moves[moveIndex];
+
+    int distance = calculateDistance(attackerP->position, defenderP->position);
+
+    if (distance > selectedMove.range) {
+        printf("%s is out of range! Attack missed.\n", defender->name);
+        return;
+    }
+
+    float dmgF = calculateDamage(*attacker, selectedMove, *defender);
+    int damage = (int)(dmgF + 0.5f);
+
+    defender->currentHP -= damage;
+
+    if (defender->currentHP < 0) {
+        defender->currentHP = 0;
+    }
+
+    printf("%s used %s! %d damage\n",
+           attacker->name, selectedMove.name, damage);
+
+    if (defender->currentHP == 0) {
+
+        printf("%s fainted!\n", defender->name);
+
+        defenderP->currentIndex = nextAliveIndex(defenderP);
+
+        if (defenderP->currentIndex != -1) {
+            printf("%s switched to: %s\n",
+                   defenderP->name,
+                   defenderP->Pokemons[defenderP->currentIndex - 1].name);
+        }
+    }
+}
+int nextAliveIndex(Player *p) {
+
+    for (int i = 0; i < 6; i++) {
+
+        if (p->Pokemons[i].currentHP > 0) {
+            return i + 1;
+        }
+    }
+
+    return -1;
+}
+void playRound(Player *p1, Player *p2) {
+
+    int p1Action, p2Action;
+    int p1MoveIndex = 0, p2MoveIndex = 0;
+
+    showStatus(*p1, *p2);
+
+    do {
+        printf("\n%s choose:\n1 - Attack\n2 - Change Pokemon\nYour choice: ", p1->name);
+        scanf("%d", &p1Action);
+    } while (p1Action != 1 && p1Action != 2);
+
+    do {
+        printf("\n%s choose:\n1 - Attack\n2 - Change Pokemon\nYour choice: ", p2->name);
+        scanf("%d", &p2Action);
+    } while (p2Action != 1 && p2Action != 2);
+
+    if (p1Action == 1) {
+        p1MoveIndex = chooseMove(p1);
+    } else {
+        int index = choosePokemon(p1);
+        p1->currentIndex = index;
+
+        printf("%s changed Pokemon -> %s\n",
+               p1->name,
+               p1->Pokemons[p1->currentIndex - 1].name);
+    }
+
+    if (p2Action == 1) {
+        p2MoveIndex = chooseMove(p2);
+    } else {
+        int index = choosePokemon(p2);
+        p2->currentIndex = index;
+
+        printf("%s changed Pokemon -> %s\n",
+               p2->name,
+               p2->Pokemons[p2->currentIndex - 1].name);
+    }
+
+    printf("Speed -> %s: %d | %s: %d\n",
+           p1->Pokemons[p1->currentIndex - 1].name,
+           p1->Pokemons[p1->currentIndex - 1].speed,
+           p2->Pokemons[p2->currentIndex - 1].name,
+           p2->Pokemons[p2->currentIndex - 1].speed);
+
+    applyDamage(p1, p2, p1Action, p1MoveIndex, p2Action, p2MoveIndex);
+
+    if (!isTeamDefeated(*p1) &&
+        p1->Pokemons[p1->currentIndex - 1].currentHP <= 0) {
+
+        int nextIndex = nextAliveIndex(p1);
+
+        if (nextIndex != -1) {
+            p1->currentIndex = nextIndex;
+        }
+    }
+
+    if (!isTeamDefeated(*p2) &&
+        p2->Pokemons[p2->currentIndex - 1].currentHP <= 0) {
+
+        int nextIndex = nextAliveIndex(p2);
+
+        if (nextIndex != -1) {
+            p2->currentIndex = nextIndex;
+        }
+    }
+}
+int chooseMove(Player *p) {
+
+    int choice;
+
+    showMoves(p->Pokemons[p->currentIndex - 1]);
+
+    while (1) {
+
+        printf("Select move (1-4): ");
+        scanf("%d", &choice);
+
+        if (choice >= 1 && choice <= 4) {
+            return choice - 1;
+        }
+        else {
+            printf("Invalid choice.\n");
+        }
+    }
+}
 
 
 
