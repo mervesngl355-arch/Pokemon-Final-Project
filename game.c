@@ -571,6 +571,45 @@ int chooseMove(Player *p) {
         }
     }
 }
+int choosePokemon(Player *p) {
+
+    int choice;
+
+    while (1) {
+
+        printf("Available Pokemon (only alive ones can be selected):\n");
+
+        for (int i = 0; i < 6; i++) {
+
+            if (p->Pokemons[i].currentHP > 0) {
+
+                printf("%d - %s (HP: %d/%d)\n",
+                       i + 1,
+                       p->Pokemons[i].name,
+                       p->Pokemons[i].currentHP,
+                       p->Pokemons[i].maxHP);
+
+            } else {
+
+                printf("%d - %s (FAINTED)\n",
+                       i + 1,
+                       p->Pokemons[i].name);
+            }
+        }
+
+        printf("Select Pokemon (1-6): ");
+        scanf("%d", &choice);
+
+        if (choice >= 1 && choice <= 6 &&
+            p->Pokemons[choice - 1].currentHP > 0) {
+
+            return choice;
+        } else {
+
+            printf("Invalid choice. Select an alive Pokemon.\n");
+        }
+    }
+}
 
 
 
