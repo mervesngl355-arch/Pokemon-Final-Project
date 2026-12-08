@@ -490,23 +490,39 @@ void playRound(Player *p1, Player *p2) {
     int p1Action, p2Action;
     int p1MoveIndex = 0, p2MoveIndex = 0;
 
+    int p1X = p1->position.x;
+    int p1Y = p1->position.y;
+    int p2X = p2->position.x;
+    int p2Y = p2->position.y;
+
+    int p1Moving = 0, p2Moving = 0;
+
+    printBoard(p1, p2);
     showStatus(*p1, *p2);
 
     do {
-        printf("\n%s choose:\n1 - Attack\n2 - Change Pokemon\nYour choice: ", p1->name);
+        printf("\n%s choose:\n", p1->name);
+        printf("1 - Attack\n");
+        printf("2 - Change Pokemon\n");
+        printf("3 - Move\n");
+        printf("Your choice: ");
         scanf("%d", &p1Action);
-    } while (p1Action != 1 && p1Action != 2);
+    } while (p1Action < 1 || p1Action > 3);
 
     do {
-        printf("\n%s choose:\n1 - Attack\n2 - Change Pokemon\nYour choice: ", p2->name);
+        printf("\n%s choose:\n", p2->name);
+        printf("1 - Attack\n");
+        printf("2 - Change Pokemon\n");
+        printf("3 - Move\n");
+        printf("Your choice: ");
         scanf("%d", &p2Action);
-    } while (p2Action != 1 && p2Action != 2);
+    } while (p2Action < 1 || p2Action > 3);
 
     if (p1Action == 1) {
         p1MoveIndex = chooseMove(p1);
-    } else {
-        int index = choosePokemon(p1);
-        p1->currentIndex = index;
+    }
+    else if (p1Action == 2) {
+        p1->currentIndex = choosePokemon(p1);
 
         printf("%s changed Pokemon -> %s\n",
                p1->name,
@@ -515,22 +531,110 @@ void playRound(Player *p1, Player *p2) {
 
     if (p2Action == 1) {
         p2MoveIndex = chooseMove(p2);
-    } else {
-        int index = choosePokemon(p2);
-        p2->currentIndex = index;
+    }
+    else if (p2Action == 2) {
+        p2->currentIndex = choosePokemon(p2);
 
         printf("%s changed Pokemon -> %s\n",
                p2->name,
                p2->Pokemons[p2->currentIndex - 1].name);
     }
 
-    printf("Speed -> %s: %d | %s: %d\n",
-           p1->Pokemons[p1->currentIndex - 1].name,
-           p1->Pokemons[p1->currentIndex - 1].speed,
-           p2->Pokemons[p2->currentIndex - 1].name,
-           p2->Pokemons[p2->currentIndex - 1].speed);
+    if (p1Action == 3) {
+        do {
+            printf("%s enter new position (x y): ", p1->name);
+            scanf("%d %d", &p1X, &p1Y);
 
-    applyDamage(p1, p2, p1Action, p1MoveIndex, p2Action, p2MoveIndex);
+            Position target = {p1X, p1Y};
+
+            int distance = calculateDistance(p1->position, target);
+
+            if (p1X < 0 || p1X > 9 || p1Y < 0 || p1Y > 9 ||
+                distance < 1 || distance > 3 ||
+                (p1X == p2->position.x && p1Y == p2->position.y)) {
+
+                printf("Invalid position! Try again.\n");
+            }
+            else {
+                p1Moving = 1;
+                break;
+            }
+
+        } while (1);
+    }
+
+    if (p2Action == 3) {
+        do {
+            printf("%s enter new position (x y): ", p2->name);
+            scanf("%d %d", &p2X, &p2Y);
+
+            Position target = {p2X, p2Y};
+
+            int distance = calculateDistance(p2->position, target);
+
+            if (p2X < 0 || p2X > 9 || p2Y < 0 || p2Y > 9 ||
+                distance < 1 || distance > 3 ||
+                (p2X == p1->position.x && p2Y == p1->position.y)) {
+
+                printf("Invalid position! Try again.\n");
+            }
+            else {
+                p2Moving = 1;
+                break;
+            }
+
+        } while (1);
+    }
+
+    Pokemon *a = &p1->Pokemons[p1->currentIndex - 1];
+    Pokemon *b = &p2->Pokemons[p2->currentIndex - 1];
+
+    int p1First = (a->speed >= b->speed);
+
+    if (p1First) {
+
+        if (p1Moving) {
+            p1->position.x = p1X;
+            p1->position.y = p1Y;
+        }
+
+        if (p2Moving) {
+            if (p2X == p1->position.x && p2Y == p1->position.y) {
+                printf("%s movement cancelled! Position is occupied.\n",
+                       p2->name);
+            }
+            else {
+                p2->position.x = p2X;
+                p2->position.y = p2Y;
+            }
+        }
+
+    }
+    else {
+
+        if (p2Moving) {
+            p2->position.x = p2X;
+            p2->position.y = p2Y;
+        }
+
+        if (p1Moving) {
+            if (p1X == p2->position.x && p1Y == p2->position.y) {
+                printf("%s movement cancelled! Position is occupied.\n",
+                       p1->name);
+            }
+            else {
+                p1->position.x = p1X;
+                p1->position.y = p1Y;
+            }
+        }
+    }
+
+    printf("\nSpeed -> %s: %d | %s: %d\n",
+           a->name, a->speed,
+           b->name, b->speed);
+
+    applyDamage(p1, p2, p1Action, p1MoveIndex,
+                p2Action, p2MoveIndex);
 
     if (!isTeamDefeated(*p1) &&
         p1->Pokemons[p1->currentIndex - 1].currentHP <= 0) {
@@ -551,6 +655,10 @@ void playRound(Player *p1, Player *p2) {
             p2->currentIndex = nextIndex;
         }
     }
+
+    if (!isTeamDefeated(*p1) && !isTeamDefeated(*p2)) {
+    printBoard(p1, p2);
+}
 }
 int chooseMove(Player *p) {
 
@@ -609,6 +717,191 @@ int choosePokemon(Player *p) {
             printf("Invalid choice. Select an alive Pokemon.\n");
         }
     }
+}
+void showMoves(Pokemon p) {
+
+    printf("\nMoves:\n");
+
+    for (int i = 0; i < 4; i++) {
+
+        printf("%d - %s (Range: %d)\n",
+               i + 1,
+               p.moves[i].name,
+               p.moves[i].range);
+    }
+}
+void showStatus(Player p1, Player p2) {
+
+    printf("\n----------------------------------\n");
+
+    printf("%s: %s (HP: %d/%d)\n",
+           p1.name,
+           p1.Pokemons[p1.currentIndex - 1].name,
+           p1.Pokemons[p1.currentIndex - 1].currentHP,
+           p1.Pokemons[p1.currentIndex - 1].maxHP);
+
+    printf("%s: %s (HP: %d/%d)\n",
+           p2.name,
+           p2.Pokemons[p2.currentIndex - 1].name,
+           p2.Pokemons[p2.currentIndex - 1].currentHP,
+           p2.Pokemons[p2.currentIndex - 1].maxHP);
+
+    printf("----------------------------------\n");
+}
+int isTeamDefeated(Player p) {
+    for (int i = 0; i < 6; i++) {
+        if (p.Pokemons[i].currentHP > 0)
+            return 0;
+    }
+    return 1;
+}
+int nextAliveIndex(Player *p) {
+    for (int i = 0; i < 6; i++) {
+        if (p->Pokemons[i].currentHP > 0) {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+void doAttack(Player *attackerP, Player *defenderP, int moveIndex) {
+
+    Pokemon *attacker = &attackerP->Pokemons[attackerP->currentIndex - 1];
+    Pokemon *defender = &defenderP->Pokemons[defenderP->currentIndex - 1];
+
+    Move selectedMove = attacker->moves[moveIndex];
+
+    int distance = calculateDistance(attackerP->position, defenderP->position);
+
+    if (distance > selectedMove.range) {
+        printf("Attack missed! Out of range.\n");
+        return;
+    }
+
+    float dmgF = calculateDamage(*attacker, selectedMove, *defender);
+    int damage = (int)(dmgF + 0.5f);
+
+    defender->currentHP -= damage;
+
+    if (defender->currentHP < 0) {
+        defender->currentHP = 0;
+    }
+
+    printf("%s used %s! %d damage\n",
+           attacker->name, selectedMove.name, damage);
+
+    if (defender->currentHP == 0) {
+        printf("%s fainted!\n", defender->name);
+
+        defenderP->currentIndex = nextAliveIndex(defenderP);
+
+        if (defenderP->currentIndex != -1) {
+            printf("%s switched to: %s\n",
+                   defenderP->name,
+                   defenderP->Pokemons[defenderP->currentIndex - 1].name);
+        }
+    }
+}
+void applyDamage(Player *p1, Player *p2,
+                 int p1Action, int p1MoveIndex,
+                 int p2Action, int p2MoveIndex) {
+
+    int p1CanAttack = (p1Action == 1);
+    int p2CanAttack = (p2Action == 1);
+
+    Pokemon *a = &p1->Pokemons[p1->currentIndex - 1];
+    Pokemon *b = &p2->Pokemons[p2->currentIndex - 1];
+
+    int p1First = (a->speed >= b->speed);
+
+    if (p1First) {
+
+        if (p1CanAttack && !isTeamDefeated(*p2)) {
+            doAttack(p1, p2, p1MoveIndex);
+        }
+
+        if (p2CanAttack && !isTeamDefeated(*p1) && b->currentHP > 0) {
+            doAttack(p2, p1, p2MoveIndex);
+        }
+
+    } else {
+
+        if (p2CanAttack && !isTeamDefeated(*p1)) {
+            doAttack(p2, p1, p2MoveIndex);
+        }
+
+        if (p1CanAttack && !isTeamDefeated(*p2) && a->currentHP > 0) {
+            doAttack(p1, p2, p1MoveIndex);
+        }
+    }
+}
+void game(Player *p1, Player *p2) {
+
+    RoundLog *logs = NULL;
+    int logCount = 0;
+
+    printf("Pokemon Battle Starts! %s vs %s\n",
+           p1->name, p2->name);
+
+    if (p1->Pokemons[p1->currentIndex - 1].currentHP <= 0) {
+        p1->currentIndex = nextAliveIndex(p1);
+    }
+
+    if (p2->Pokemons[p2->currentIndex - 1].currentHP <= 0) {
+        p2->currentIndex = nextAliveIndex(p2);
+    }
+
+    while (!isTeamDefeated(*p1) && !isTeamDefeated(*p2)) {
+
+        playRound(p1, p2);
+
+        addRoundLog(&logs, &logCount, p1, p2);
+    }
+
+    if (isTeamDefeated(*p1)) {
+        printf("\nWell done! Winner: %s\n", p2->name);
+    }
+    else {
+        printf("\nWell done! Winner: %s\n", p1->name);
+    }
+
+    printf("\n========== BATTLE HISTORY ==========\n");
+
+    for (int i = 0; i < logCount; i++) {
+        printf("Round %d: %s\n",
+               logs[i].roundNumber,
+               logs[i].summary);
+    }
+
+    free(logs);
+    logs = NULL;
+}
+void addRoundLog(RoundLog **logs, int *logCount,
+                 Player *p1, Player *p2) {
+
+    RoundLog *temp = realloc(*logs, (*logCount + 1) * sizeof(RoundLog));
+
+    if (temp == NULL) {
+        printf("Memory reallocation failed!\n");
+        free(*logs);
+        exit(1);
+    }
+
+    *logs = temp;
+
+    (*logs)[*logCount].roundNumber = *logCount + 1;
+
+    snprintf((*logs)[*logCount].summary, 200,
+             "%s and %s completed round %d.",
+             p1->name, p2->name, *logCount + 1);
+
+    (*logCount)++;
+}
+void freeMemory(Move *moves, Pokemon *pokemons) {
+
+    free(moves);
+    free(pokemons);
+
+    printf("\nMemory successfully freed!\n");
 }
 
 

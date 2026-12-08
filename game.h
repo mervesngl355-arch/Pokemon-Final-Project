@@ -71,6 +71,12 @@ float calculateDamage(Pokemon attacker, Move move, Pokemon defender);
 int nextAliveIndex(Player *player);
 int chooseMove(Player *p);
 int choosePokemon(Player *p);
-
+void showMoves(Pokemon p);
+void showStatus(Player p1, Player p2);
+void playRound(Player *p1, Player *p2);
+void game(Player *p1, Player *p2);
+void addRoundLog(RoundLog **logs, int *logCount,
+                 Player *p1, Player *p2);  
+void freeMemory(Move *moves, Pokemon *pokemons);                                
 
 #endif
