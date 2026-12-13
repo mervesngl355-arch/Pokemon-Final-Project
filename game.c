@@ -736,13 +736,10 @@ int choosePokemon(Player *p) {
                        p->Pokemons[i].currentHP,
                        p->Pokemons[i].maxHP);
 
-            } else {
-
-                printf("%d - %s (FAINTED)\n",
-                       i + 1,
-                       p->Pokemons[i].name);
             }
         }
+            
+        
 
         printf("Select Pokemon (1-6): ");
         scanf("%d", &choice);
@@ -823,7 +820,8 @@ void doAttack(Player *attackerP, Player *defenderP,
 
     if (distance > selectedMove.range) {
 
-        printf("Attack missed! Out of range.\n");
+        printf("%s is out of range! (distance %d, range %d)\n",
+       selectedMove.name, distance, selectedMove.range);
 
         snprintf(message, sizeof(message),
                  "%s missed with %s (out of range)",
